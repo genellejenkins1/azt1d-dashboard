@@ -26,7 +26,7 @@ flowchart LR
     F --> T1 & T2 & T3 & T4
 
     subgraph ML["ML / AI Layer"]
-        HM[hypo_risk_model.py\nLogReg + RF · ROC-AUC 0.985\nMLflow tracked]:::ml
+        HM[hypo_risk_model.py\nLogReg + RF · ROC-AUC 0.985 (synthetic)\nMLflow tracked]:::ml
         SH[shap_explain.py\nSHAP beeswarm + importance]:::ml
         LS[forecast_lstm.py\nPyTorch LSTM forecaster]:::ml
         CF[counterfactual_simulator.py\nautoregressive what-if]:::ml
@@ -64,7 +64,7 @@ flowchart LR
 | Layer | Components | Key technologies |
 |---|---|---|
 | **Data** | AZT1D raw CSVs + DVC pointer; synthetic generator for demo | DVC, NumPy, Pandas |
-| **Pipeline** | `SubjectDataLoader` — schema validation, ADA feature engineering | Pandas, Pytest (49 tests) |
+| **Pipeline** | `SubjectDataLoader` — schema validation, ADA feature engineering | Pandas, Pytest (51 tests) |
 | **Dashboard** | 4-tab Streamlit app — visualization, clinical metrics, risk analysis, counterfactual | Streamlit, Plotly |
 | **ML / AI** | Hypo-risk classifier, SHAP, LSTM forecaster, counterfactual simulator, LLM narrative, RAG chatbot, FHIR export, SAS analysis | scikit-learn, PyTorch, SHAP, sentence-transformers, FAISS, MLflow, HL7 FHIR |
 | **Reporting** | EDA notebook, Tableau workbook, Quarto/R report (CI-rendered) | Jupyter, Tableau, Quarto, R/Tidyverse |

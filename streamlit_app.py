@@ -6,7 +6,7 @@ data/raw/ path that SubjectDataLoader expects, renaming each file to
 the Subject N.csv convention. No subprocess or runtime code generation
 needed — the sample CSVs are already in the repository.
 """
-import shutil, runpy
+import os, shutil, runpy
 from pathlib import Path
 
 SRC_ROOT = Path("sample_data/CGM Records")
@@ -30,5 +30,6 @@ def _setup_demo_data() -> None:
             shutil.copy(src_csvs[0], dst_csv)
 
 _setup_demo_data()
+os.environ["AZT1D_DEMO"] = "1"  # app.py labels the subjects as synthetic
 
 runpy.run_path("app.py", run_name="__main__")

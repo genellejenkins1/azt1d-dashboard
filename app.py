@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 import json
+import os
 from pathlib import Path
 
 from src.data_loader import SubjectDataLoader
@@ -576,7 +577,9 @@ def _render_risk_tab(summary: dict, df: pd.DataFrame) -> None:
     st.markdown("---")
     st.markdown('<div class="section-label">ML Hypoglycemia Prediction Model</div>', unsafe_allow_html=True)
     st.markdown(
-        "Trained on subjects 1–4 (9,660 windows), evaluated on held-out subjects 5–6 (6,354 windows). "
+        "**Synthetic demo data.** Trained on simulated subjects 1–4 (9,660 windows), evaluated on "
+        "held-out simulated subjects 5–6 (6,354 windows). These numbers check that the pipeline works; "
+        "they do not estimate clinical performance. "
         "Task: predict CGM < 70 mg/dL within the next 30 minutes from 30-min rolling CGM features "
         "plus recent insulin and carbohydrate events. "
         "See `ml/hypo_risk_model.py` for full pipeline with MLflow tracking."
@@ -597,21 +600,21 @@ def _render_risk_tab(summary: dict, df: pd.DataFrame) -> None:
             st.markdown(
                 f'<div class="stat-card good"><div class="stat-label">ROC-AUC</div>'
                 f'<div class="stat-value">{m["roc_auc"]:.3f}</div>'
-                f'<div class="stat-note">Held-out subjects 5–6</div></div>',
+                f'<div class="stat-note">Synthetic data, held-out subjects 5–6</div></div>',
                 unsafe_allow_html=True,
             )
         with c2:
             st.markdown(
                 f'<div class="stat-card good"><div class="stat-label">PR-AUC</div>'
                 f'<div class="stat-value">{m["pr_auc"]:.3f}</div>'
-                f'<div class="stat-note">Precision-recall · imbalanced</div></div>',
+                f'<div class="stat-note">Synthetic data, imbalanced classes</div></div>',
                 unsafe_allow_html=True,
             )
         with c3:
             st.markdown(
                 f'<div class="stat-card info"><div class="stat-label">Hypo Recall</div>'
                 f'<div class="stat-value">{report["1"]["recall"]:.1%}</div>'
-                f'<div class="stat-note">True positive rate on hypo class</div></div>',
+                f'<div class="stat-note">Synthetic data, precision {report["1"]["precision"]:.0%}</div></div>',
                 unsafe_allow_html=True,
             )
         with c4:
@@ -1011,6 +1014,8 @@ therapy decisions would have changed.
             st.plotly_chart(fig_cf, use_container_width=True)
     
     st.sidebar.markdown("---")
+    if os.environ.get("AZT1D_DEMO"):
+        st.sidebar.info("Demo mode: all subjects shown are synthetic.")
     st.sidebar.caption("AZT1D Dashboard · v0.0.4 · Arizona State University")
 
 

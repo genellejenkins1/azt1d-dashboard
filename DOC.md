@@ -49,7 +49,7 @@ The core data loading module with robust validation and preprocessing:
   - `has_bolus`, `has_carbs`: Event indicators
 
 ### Dashboard Layer (`app.py`)
-Streamlit web application with three tabs:
+Streamlit web application with four tabs:
 
 - **Tab 1 - Glucose Visualization**: Interactive time-series plots with Plotly
   - Multi-panel layout: CGM on top, insulin/carbs on bottom
@@ -60,10 +60,11 @@ Streamlit web application with three tabs:
   - Time in Range (TIR), mean glucose, CV (coefficient of variation)
   - Insulin delivery totals, meal events
 
-- **Tab 3 - Parameter Adjustment**: Placeholder for future counterfactual analysis
+- **Tab 3 - Risk Analysis**: ADA goal attainment, glucose zones, daily pattern, and model results on synthetic data
+- **Tab 4 - Parameter Adjustment**: Recomputes time in, below, and above range after changing the target range or adding a uniform CGM bias
 
 ### Testing Layer (`tests/test_data_loader.py`)
-Comprehensive test suite with 49 passing tests:
+Comprehensive test suite with 56 tests (51 for the data loader, 5 for counterfactual metrics):
 
 - **Test Categories**:
   - Initialization and configuration
@@ -104,7 +105,7 @@ Constants defined in `SubjectDataLoader`:
 ### Key Metrics
 - **Time in Range (TIR)**: Percentage of readings in 70-180 mg/dL (goal: >70%)
 - **CV (Coefficient of Variation)**: Glucose variability (goal: <36%)
-- **CGM Frequency**: Readings every 5 minutes (~11,000 per subject per 38 days)
+- **CGM Frequency**: Readings every 5 minutes (8,139 to 15,825 per subject, mean about 12,500)
 
 ### CSV Schema
 Expected columns (validated by `EXPECTED_COLUMNS`):
@@ -133,7 +134,7 @@ Please ensure DVC data is pulled: dvc pull command
 ```
 
 ### Performance Considerations
-- Loading all 25 subjects (~275,000 records) takes a few seconds
+- Loading all 25 subjects (about 312,000 records) takes a few seconds
 - Streamlit uses `@st.cache_data` and `@st.cache_resource` decorators for performance
 - Default dashboard view is 3 days to keep plots responsive
 
@@ -161,7 +162,7 @@ The codebase uses a custom `DataLoadError` exception for all data loading failur
 
 ### Testing Philosophy
 - **Unit tests**: Use `temp_data_dir` fixture with mock data
-- **Integration tests**: Mark with `integration` and use real data from DVC
+- **Integration tests**: Mark with `requires_real_data`; they are skipped unless the DVC data is present
 - **Coverage goal**: Current coverage is high (~90%+), maintain this standard
 
 ## Future Work
