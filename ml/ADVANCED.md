@@ -9,7 +9,7 @@ Model results from `hypo_risk_model.py` (subjects 1–4 train, 5–6 test) are s
 
 | Module | File | Skills showcased | Status |
 |---|---|---|---|
-| Hypoglycemia-risk classifier | `hypo_risk_model.py` | scikit-learn, subject-level train/test split, ROC-AUC 0.985, PR-AUC 0.895, MLflow | runs |
+| Hypoglycemia-risk classifier | `hypo_risk_model.py` | scikit-learn, subject-level train/test split, ROC-AUC 0.985, PR-AUC 0.895 (synthetic data), MLflow | runs |
 | Counterfactual what-if simulator | `counterfactual_simulator.py` | response modeling + autoregressive simulation | runs |
 | SHAP explainability | `shap_explain.py` | model interpretability / responsible AI | runs |
 | LLM clinical-summary generator | `llm_summary.py` | LLM integration (OpenAI/Anthropic) + offline fallback | runs (offline) |

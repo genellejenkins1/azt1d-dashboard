@@ -24,8 +24,7 @@ files <- list.files(data_dir, pattern = "\\.csv$", recursive = TRUE, full.names 
 
 cgm <- files |>
   set_names(basename(dirname(files))) |>
-  map_dfr(read_csv, .id = "subject", show_col_types = FALSE) |>
-  mutate(EventDateTime = ymd_hms(EventDateTime))
+  map_dfr(read_csv, .id = "subject", show_col_types = FALSE)
 
 # ADA clinical thresholds
 hypo <- 70; target_lo <- 70; target_hi <- 180; hyper <- 180

@@ -31,7 +31,7 @@ python ml/hypo_risk_model.py --data "sample_data/CGM Records" --out ml/outputs
 | Model | ROC-AUC | PR-AUC |
 |---|---|---|
 | Logistic regression | ~0.985 | ~0.90 |
-| Random forest | ~0.983 | ~0.87 |
+| Random forest | ~0.981 | ~0.88 |
 
 > ⚠️ These numbers are on **synthetic** data with cleaner dynamics than reality, so
 > they are optimistic. The point is a working, correctly-evaluated pipeline; on the

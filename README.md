@@ -5,7 +5,7 @@
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
 
-A Python/Streamlit platform for analyzing continuous glucose-monitoring (CGM) data from 25 Type 1 Diabetes patients. Engineered a validated data-loading pipeline with ADA-aligned clinical features, DVC data versioning, and a 49-test suite. The interactive dashboard exposes four tabs: glucose visualization, clinical metrics, risk analysis (ADA goal tracking + ML model results), and counterfactual parameter adjustment. The advanced ML/AI layer covers hypoglycemia-risk modeling (ROC-AUC 0.985 on held-out subjects), SHAP explainability, RAG clinical chatbot, FHIR R4 interoperability, MLflow experiment tracking, SAS analytics, and a Tableau dashboard.
+A Python/Streamlit platform for analyzing continuous glucose-monitoring (CGM) data. Built for the 25-patient AZT1D dataset, with a validated data-loading pipeline, ADA-aligned clinical features, DVC data versioning, and a 56-test suite. The interactive dashboard exposes four tabs: glucose visualization, clinical metrics, risk analysis (ADA goal tracking + ML model results), and counterfactual parameter adjustment. The advanced ML/AI layer covers hypoglycemia-risk modeling (ROC-AUC 0.985 on held-out **synthetic** subjects, not a clinical estimate), SHAP explainability, RAG clinical chatbot, FHIR R4 interoperability, MLflow experiment tracking, SAS analytics, and a Tableau dashboard.
 
 > **Team project — Arizona State University (Naif A. Ganadily, Genelle Jenkins, Toshika Talele).  
 > Primary contributions: data pipeline, clinical feature engineering, test suite, and all ML/AI modules.**
@@ -18,18 +18,18 @@ A Python/Streamlit platform for analyzing continuous glucose-monitoring (CGM) da
 
 ![Glucose Visualization](docs/glucose_viz_screenshot1.png)
 
-**Risk Analysis tab** — ADA goal attainment, ML model results (ROC-AUC 0.985), feature importance:
+**Risk Analysis tab** — ADA goal attainment, glucose zones and model results (all synthetic demo data):
 
 ![Risk Analysis](docs/dashboard_screenshot1.png)
 
 <details>
 <summary>More screenshots</summary>
 
-![Dashboard 2](docs/dashboard_screenshot2.png)
-![Dashboard 3](docs/dashboard_screenshot3.png)
-![Dashboard 4](docs/dashboard_screenshot4.png)
-![Dashboard 5](docs/dashboard_screenshot5.png)
-![Glucose Viz 2](docs/glucose_viz_screenshot2.png)
+![Glucose zones and daily pattern](docs/dashboard_screenshot2.png)
+![Model results on synthetic data](docs/dashboard_screenshot3.png)
+![Clinical Metrics tab](docs/dashboard_screenshot4.png)
+![Parameter Adjustment tab](docs/dashboard_screenshot5.png)
+![Glucose, insulin, and carbs](docs/glucose_viz_screenshot2.png)
 
 </details>
 
@@ -49,7 +49,7 @@ Runs entirely on synthetic demo data — real patient CGM data is never deployed
 |---|---|
 | **Glucose Visualization** | Interactive CGM time-series with insulin bolus and carbohydrate overlays; colored target-range bands; selectable date window |
 | **Clinical Metrics** | ADA-aligned stat cards (TIR, TBR, TAR, CV, mean glucose) color-coded by goal attainment; full detailed statistics table |
-| **Risk Analysis** | ADA goal attainment flags; glucose zone bar chart; diurnal pattern; ML model results — ROC-AUC 0.985, PR-AUC 0.895, confusion matrix, feature importance |
+| **Risk Analysis** | ADA goal attainment flags; glucose zone bar chart; diurnal pattern; ML model results on synthetic data — ROC-AUC 0.985, PR-AUC 0.895, confusion matrix, feature importance |
 | **Parameter Adjustment** | Counterfactual target-range and CGM-bias explorer — shows how TIR/TBR metrics shift under different reporting conventions |
 
 ---
@@ -60,10 +60,10 @@ Runs entirely on synthetic demo data — real patient CGM data is never deployed
 azt1d-dashboard/
 ├── src/
 │   ├── data_loader.py          # Validated CGM loader — ADA clinical features, DVC-backed
-│   └── counterfactual.py       # What-if insulin/carb response model
+│   └── counterfactual.py       # Target-range and CGM-bias what-if metrics
 ├── tests/
-│   ├── test_data_loader.py     # 49-test suite (unit + integration + edge cases)
-│   └── test_counterfactual.py
+│   ├── test_data_loader.py     # 51 tests: loading, validation, features, edge cases
+│   └── test_counterfactual.py   # 5 tests
 ├── ml/
 │   ├── hypo_risk_model.py      # Hypoglycemia-risk classifier (scikit-learn + MLflow)
 │   ├── forecast_lstm.py        # PyTorch LSTM glucose forecaster vs. persistence baseline
@@ -200,21 +200,21 @@ Derived clinical features added automatically (ADA-aligned):
 pytest tests/ -v --cov=src --cov-report=term-missing
 ```
 
-49 passing tests covering: schema validation, single/multi-subject loading, derived-feature computation, edge cases, error handling, and integration tests with real data. CI runs on every push via GitHub Actions.
+56 tests cover schema validation, single- and multi-subject loading, derived features, edge cases, error handling, loading speed, and the counterfactual metrics. CI runs 54 of them on every push using the synthetic sample data. The other 2 check the real AZT1D files and run only after `dvc pull`.
 
 ---
 
 ## Dataset
 
-**AZT1D 2025** — 25 individuals with Type 1 Diabetes, ~38 days each (Dec 2023–Jan 2024), CGM readings every 5 minutes (~11,000 records/subject), 875MB tracked with DVC.
+**AZT1D 2025** — 25 individuals with Type 1 Diabetes, CGM readings every 5 minutes, 8,139 to 15,825 records per subject (mean about 12,500; see [`VERIFICATION_REPORT.md`](VERIFICATION_REPORT.md)). The local copy is tracked with DVC (about 875 MB).
 
 - Real patient data is **not** in this repository (DVC pointer only).
 - Synthetic demo data ships in `sample_data/` and is generated by `ml/generate_synthetic_data.py`.
-- Subject 14 has a known data gap — the validation pipeline catches and handles it.
+- Subject 14 used a different CGM column name. `scripts/fix_subject14.py` corrects it, and all 25 subjects load.
 
 ---
 
-## Authors
+## Dashboard authors
 
 **Naif A. Ganadily · Genelle Jenkins · Toshika Talele**  
 Arizona State University, 2025
@@ -223,13 +223,19 @@ Arizona State University, 2025
 
 Apache License 2.0 — see [`LICENSE`](LICENSE).
 
-## Citation
+## Dataset citation
+
+This repository contains analysis code, not the dataset. AZT1D was collected and published by Khamesian et al.; please cite them when using the data:
 
 ```bibtex
-@dataset{azt1d2025,
-  title={AZT1D 2025: Real-World Type 1 Diabetes Data from Automated Insulin Delivery Systems},
-  author={Naif A. Ganadily and Genelle Jenkins and Toshika Talele},
+@misc{khamesian2025azt1d,
+  title={AZT1D: A Real-World Dataset for Type 1 Diabetes},
+  author={Khamesian, Saman and Arefeen, Asiful and Thompson, Bithika M. and Grando, Maria Adela and Ghasemzadeh, Hassan},
   year={2025},
-  publisher={Arizona State University}
+  eprint={2506.14789},
+  archivePrefix={arXiv},
+  doi={10.17632/gk9m674wcx.1}
 }
 ```
+
+Dataset: [doi.org/10.17632/gk9m674wcx.1](https://doi.org/10.17632/gk9m674wcx.1) · Paper: [arXiv:2506.14789](https://arxiv.org/abs/2506.14789)

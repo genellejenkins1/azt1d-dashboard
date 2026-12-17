@@ -30,10 +30,29 @@ from src.data_loader import (
 )
 
 
-@pytest.fixture
-def test_data_dir():
-    """Fixture providing path to actual test data."""
-    return Path("data/raw/CGM Records")
+REAL_DATA_DIR = Path("data/raw/CGM Records")
+SAMPLE_DATA_DIR = Path("sample_data/CGM Records")
+
+
+def _has_real_data():
+    """True only when the 25-subject DVC dataset is present (the demo has 6 subjects)."""
+    return REAL_DATA_DIR.exists() and len(list(REAL_DATA_DIR.glob("Subject */*.csv"))) >= 20
+
+
+requires_real_data = pytest.mark.skipif(
+    not _has_real_data(), reason="needs the DVC-tracked AZT1D data (dvc pull)"
+)
+
+
+@pytest.fixture(scope="session")
+def test_data_dir(tmp_path_factory):
+    """Synthetic sample data, copied to the Subject N/Subject N.csv layout the loader expects."""
+    root = tmp_path_factory.mktemp("cgm") / "CGM Records"
+    for src in sorted(SAMPLE_DATA_DIR.glob("Subject */*.csv")):
+        dst = root / src.parent.name
+        dst.mkdir(parents=True)
+        shutil.copy(src, dst / f"{src.parent.name}.csv")
+    return root
 
 
 @pytest.fixture
@@ -52,7 +71,7 @@ def sample_subject_id():
 def mock_csv_data():
     """Fixture providing mock CSV data structure."""
     return pd.DataFrame({
-        'EventDateTime': pd.date_range('2023-12-08', periods=100, freq='5T'),
+        'EventDateTime': pd.date_range('2023-12-08', periods=100, freq='5min'),
         'DeviceMode': [''] * 100,
         'BolusType': [''] * 50 + ['Standard/Correction'] * 50,
         'Basal': [1.0] * 100,
@@ -349,6 +368,7 @@ class TestPreprocessing:
     def test_preprocess_converts_numeric_columns(self, loader, mock_csv_data):
         """Test numeric column type conversion."""
         # Add some string values that should be coerced
+        mock_csv_data['CGM'] = mock_csv_data['CGM'].astype(object)  # pandas 3 rejects str in a float column
         mock_csv_data.loc[0, 'CGM'] = 'invalid'
         df = loader._preprocess_dataframe(mock_csv_data, subject_id=1, add_derived_features=False)
         
@@ -523,31 +543,22 @@ class TestEdgeCases:
 class TestIntegration:
     """Integration tests using real data (if available)."""
     
-    @pytest.mark.integration
-    def test_load_all_real_subjects(self, loader):
-        """Integration test: Load all available subjects from real data."""
+    @requires_real_data
+    def test_load_all_real_subjects(self):
+        """Integration test: every real subject loads."""
+        loader = SubjectDataLoader(REAL_DATA_DIR)
         subjects = loader.get_available_subjects()
-        
-        if len(subjects) == 0:
-            pytest.skip("No real data available")
         
         df = loader.load_multiple_subjects()
         
         # Verify combined data
         assert len(df) > 0
-        # Some subjects may fail to load due to data quality issues
-        # but we should get most of them
-        successfully_loaded = df['subject_id'].nunique()
-        assert successfully_loaded >= 20  # At least 20 subjects expected
-        assert successfully_loaded <= len(subjects)  # Can't load more than available
+        assert df['subject_id'].nunique() == len(subjects)
     
-    @pytest.mark.integration
-    def test_real_data_quality_checks(self, loader, sample_subject_id):
+    @requires_real_data
+    def test_real_data_quality_checks(self, sample_subject_id):
         """Integration test: Verify real data quality."""
-        try:
-            df = loader.load_subject(sample_subject_id)
-        except DataLoadError:
-            pytest.skip(f"Subject {sample_subject_id} data not available")
+        df = SubjectDataLoader(REAL_DATA_DIR).load_subject(sample_subject_id)
         
         # Data quality checks
         assert len(df) > 1000  # Should have substantial data
@@ -564,20 +575,12 @@ class TestIntegration:
 class TestPerformance:
     """Test performance characteristics."""
     
-    @pytest.mark.performance
     def test_load_subject_performance(self, loader, sample_subject_id, benchmark):
         """Benchmark: Single subject loading time."""
-        try:
-            result = benchmark(loader.load_subject, sample_subject_id)
-            assert len(result) > 0
-        except:
-            pytest.skip("Benchmark fixture not available")
+        result = benchmark(loader.load_subject, sample_subject_id)
+        assert len(result) > 0
     
-    @pytest.mark.performance  
     def test_load_multiple_subjects_performance(self, loader, benchmark):
         """Benchmark: Multiple subject loading time."""
-        try:
-            result = benchmark(loader.load_multiple_subjects, [1, 2, 3])
-            assert len(result) > 0
-        except:
-            pytest.skip("Benchmark fixture not available")
+        result = benchmark(loader.load_multiple_subjects, [1, 2, 3])
+        assert len(result) > 0
