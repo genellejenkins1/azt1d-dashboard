@@ -67,6 +67,7 @@ azt1d-dashboard/
 ├── ml/
 │   ├── hypo_risk_model.py      # Hypoglycemia-risk classifier (scikit-learn + MLflow)
 │   ├── forecast_lstm.py        # PyTorch LSTM glucose forecaster vs. persistence baseline
+│   ├── forecast_holdout_test.py  # Forecast error on people held out of training
 │   ├── shap_explain.py         # SHAP beeswarm + feature importance
 │   ├── counterfactual_simulator.py  # Autoregressive what-if simulator
 │   ├── llm_summary.py          # LLM clinical-narrative generator (OpenAI/Anthropic)
@@ -131,6 +132,7 @@ python ml/shap_explain.py             # SHAP beeswarm + importance bar
 python ml/counterfactual_simulator.py --subject 1 --bolus-scale 1.3
 python ml/llm_summary.py --subject 1  # set OPENAI_API_KEY or ANTHROPIC_API_KEY for live LLM
 python ml/forecast_lstm.py --epochs 15
+python ml/forecast_holdout_test.py    # forecast error on held-out people (~2 min on CPU)
 python ml/clinical_rag.py             # RAG over cohort (keyword fallback if faiss not installed)
 python ml/fhir_export.py              # → results/fhir/subject_001_cgm_bundle.json
 ```
