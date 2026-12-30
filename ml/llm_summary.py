@@ -63,7 +63,7 @@ def call_llm(prompt):
         try:
             import anthropic
             r = anthropic.Anthropic().messages.create(
-                model="claude-3-5-haiku-latest", max_tokens=300,
+                model="claude-haiku-4-5-20251001", max_tokens=300,
                 messages=[{"role": "user", "content": prompt}])
             return r.content[0].text.strip()
         except Exception as e:
